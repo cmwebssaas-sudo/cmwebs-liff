@@ -119,6 +119,8 @@ test('void is idempotent for an already voided bill and reports core failures', 
 test('landlord_bill_void is routed, audited, synced, documented, and on the arrears page', () => {
   const dispatcher = read('apps-script/程式碼.js');
   assert.match(dispatcher, /v2Action === 'landlord_bill_void'[\s\S]{0,200}voidWorkspaceLandlordBillByLineUid_/);
+  assert.match(dispatcher,
+    /useBridge && action === 'landlord_bill_void'[\s\S]{0,200}resolveLandlordReadBridgePrincipal_\(\)[\s\S]{0,300}voidWorkspaceLandlordBillByLineUid_\(\s*principal\.data\.principal_line_user_id/);
   assert.match(read('apps-script/V2_WORKSPACE_LANDLORD_ACCESS.js'),
     /function voidWorkspaceLandlordBillByLineUid_[\s\S]{0,200}'landlord_bill_void',\s*'payment_write'/);
   assert.match(read('apps-script/V2_READ_REPLICA_SYNC.js'), /landlord_bill_void/);
@@ -130,4 +132,5 @@ test('landlord_bill_void is routed, audited, synced, documented, and on the arre
   assert.match(page, /'landlord_bill_void'/);
   assert.match(page, /void_reason:/);
   assert.match(page, /作廢帳單\s*<\/button>/);
+  assert.match(page, /desktopReadActions = \{[\s\S]{0,400}landlord_bill_void: true/);
 });

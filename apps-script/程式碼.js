@@ -3708,6 +3708,31 @@ function dispatchV2Post_(e) {
           );
         }
 
+        // Desktop Email write: the principal is resolved from the Email
+        // session, then the Workspace proxy re-checks payment_write and the
+        // cancellation core requires owner/admin under the script lock.
+        if (useBridge && action === 'landlord_bill_void') {
+          result = resolveLandlordReadBridgePrincipal_();
+          const principal =
+            result && result.success === true
+              ? result
+              : null;
+
+          if (principal) {
+            result =
+              voidWorkspaceLandlordBillByLineUid_(
+                principal.data.principal_line_user_id,
+                String(request.bill_id || '').trim(),
+                String(request.void_reason || '').trim()
+              );
+          }
+
+          return htmlBridgeOutput_(
+            result,
+            request.request_id || ''
+          );
+        }
+
         if (useBridge && action === 'landlord_billing_init') {
           result = resolveLandlordReadBridgePrincipal_();
           const principal =

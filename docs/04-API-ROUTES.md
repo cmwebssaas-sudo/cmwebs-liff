@@ -223,7 +223,9 @@ the script lock. The bill keeps its row with `bill_status=cancelled`, so it
 leaves arrears, automatic reminders and revenue. No payment is created and no
 LINE message is sent. A second call on a voided bill returns
 `BILL_ALREADY_VOIDED`. The arrears page shows 「作廢帳單」 on every unpaid bill
-that is not a closed-room test candidate. Void a bill **before** contract
+that is not a closed-room test candidate. Desktop Email sessions reach it
+through the POST bridge: the principal comes from the Email session and then
+takes the same proxy and cancellation checks. Void a bill **before** contract
 checkout, because checkout marks every unpaid bill on the contract as paid.
 
 ## Route inventory
