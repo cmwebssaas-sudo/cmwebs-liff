@@ -1021,6 +1021,37 @@ function archiveTestWorkspaceLandlordBillByLineUid_(
 }
 
 
+function voidWorkspaceLandlordBillByLineUid_(
+  lineUserId,
+  billId,
+  voidReason
+) {
+  return workspaceLandlordProxy_(
+    lineUserId,
+    'landlord_bill_void',
+    'payment_write',
+    function (principalLineUserId) {
+      if (
+        typeof voidLandlordBillByLineUid_ !==
+        'function'
+      ) {
+        return workspaceResult_(
+          false,
+          'BILL_VOID_FUNCTION_NOT_FOUND',
+          '找不到帳單作廢函式'
+        );
+      }
+
+      return voidLandlordBillByLineUid_(
+        principalLineUserId,
+        billId,
+        voidReason
+      );
+    }
+  );
+}
+
+
 function updateWorkspaceLandlordContractRequestByLineUid_(
   lineUserId,
   requestId,

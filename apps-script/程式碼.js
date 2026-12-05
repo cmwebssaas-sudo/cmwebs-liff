@@ -1946,6 +1946,19 @@ if (v2Action === 'landlord_bill_test_archive') {
   );
 }
 
+if (v2Action === 'landlord_bill_void') {
+  const result =
+    voidWorkspaceLandlordBillByLineUid_(
+      lineUserId,
+      String(e.parameter.bill_id || '').trim(),
+      String(e.parameter.void_reason || '').trim()
+    );
+
+  return bridge === '1'
+    ? htmlBridgeOutput_(result, requestId)
+    : jsonOutput_(result, callback);
+}
+
 if (
   v2Action ===
   'landlord_paid_bills_init'
