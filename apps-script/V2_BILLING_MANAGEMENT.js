@@ -222,6 +222,7 @@ function getLandlordBillingInitByLineUid_(
       );
 
     billingAttachInitialMeterBaselines_(ss, access, contracts);
+    billingAttachRenewalMeterPredecessors_(contracts);
 
     const tenants =
       billingGetWorkspaceRows_(
@@ -827,6 +828,7 @@ function generateLandlordBillsByLineUid_(
       );
 
     billingAttachInitialMeterBaselines_(ss, access, contractRows);
+    billingAttachRenewalMeterPredecessors_(contractRows);
 
     const tenantRows =
       billingGetWorkspaceRows_(
@@ -1762,6 +1764,46 @@ function billingAttachInitialMeterBaselines_(ss, access, contracts) {
   });
 }
 
+
+// A renewal continues the meter of the lease it renews (same tenant and room,
+// linked by previous_contract_id), so its first bill starts from the last
+// billed reading. Contracts have already passed Workspace authorization; a
+// legacy predecessor with blank scope fields takes the renewal's.
+function billingAttachRenewalMeterPredecessors_(contracts) {
+  const key = function (value) { return billingText_(value).toUpperCase(); };
+  const byId = {};
+  (contracts || []).forEach(function (contract) {
+    const id = key(contract.contract_id);
+    if (!id) return;
+    // A duplicated contract id is ambiguous and never links.
+    byId[id] = Object.prototype.hasOwnProperty.call(byId, id) ? null : contract;
+  });
+  (contracts || []).forEach(function (contract) {
+    const chain = [];
+    const seen = {};
+    seen[key(contract.contract_id)] = true;
+    let current = contract;
+    while (chain.length < 10) {
+      const previousId = key(current.previous_contract_id || current.renewed_from_contract_id);
+      const previous = previousId && !seen[previousId] ? byId[previousId] : null;
+      if (
+        !previous ||
+        key(previous.tenant_id) !== key(contract.tenant_id) ||
+        key(previous.room_id) !== key(contract.room_id)
+      ) {
+        break;
+      }
+      seen[previousId] = true;
+      chain.push(Object.assign({}, previous, {
+        workspace_id: previous.workspace_id || contract.workspace_id,
+        landlord_id: previous.landlord_id || contract.landlord_id,
+        __billing_meter_predecessors: []
+      }));
+      current = previous;
+    }
+    contract.__billing_meter_predecessors = chain;
+  });
+}
 
 // ==================================================
 // Billing calculations
@@ -3805,7 +3847,7 @@ function billingResolvePreviousMeter_(
     const previousCurrent = billingResolveCurrentMeter_(previousBill, true);
     if (
       previousCurrent !== '' &&
-      billingPreviousBillMatchesContract_(previousBill, contract, billMonth)
+      billingPreviousBillMatchesOwnContract_(previousBill, contract, billMonth)
     ) {
       const month = billingNormalizeBillMonth_(previousBill.bill_month);
       return {
@@ -3824,6 +3866,19 @@ function billingResolvePreviousMeter_(
         source: 'initial_meter',
         label: '同租約入住初始電表',
         previous_bill_month: ''
+      };
+    }
+    if (
+      previousCurrent !== '' &&
+      billingPreviousBillMatchesPredecessor_(previousBill, contract, billMonth)
+    ) {
+      const month = billingNormalizeBillMonth_(previousBill.bill_month);
+      return {
+        value: previousCurrent,
+        locked: true,
+        source: 'previous_bill',
+        label: '續約前租約帳單 ' + month,
+        previous_bill_month: month
       };
     }
     return {
@@ -4335,8 +4390,20 @@ function billingResolvePreviousBill_(
 }
 
 
-/** Legacy rows without contract_id need the same tenant and a whole month within this lease. */
+/** A renewal also continues from bills of the leases it renews. */
 function billingPreviousBillMatchesContract_(bill, contract, billMonth) {
+  return billingPreviousBillMatchesOwnContract_(bill, contract, billMonth) ||
+    billingPreviousBillMatchesPredecessor_(bill, contract, billMonth);
+}
+
+function billingPreviousBillMatchesPredecessor_(bill, contract, billMonth) {
+  return ((contract && contract.__billing_meter_predecessors) || []).some(function (previous) {
+    return billingPreviousBillMatchesOwnContract_(bill, previous, billMonth);
+  });
+}
+
+/** Legacy rows without contract_id need the same tenant and a whole month within this lease. */
+function billingPreviousBillMatchesOwnContract_(bill, contract, billMonth) {
   if (!bill || !contract) {
     return false;
   }
