@@ -35,7 +35,7 @@ function createRuntime(options = {}) {
       equipment_fee_rate_regular: 2, equipment_fee_rate_summer: 2,
       ...options.room
     }],
-    V2_contracts: [{ ...contract, ...options.contract }],
+    V2_contracts: [{ ...contract, ...options.contract }, ...(options.extraContracts || [])],
     V2_tenants: options.tenants || [{ workspace_id: 'W1', tenant_id: 'T1', tenant_name: '新房客', user_id: 'GLOBAL-USER', ...options.tenant }],
     V2_bills: options.bills || [],
     V2_tenant_bill_view: options.viewBills || [],
@@ -750,4 +750,73 @@ test('October rate preview does not rewrite saved bills and explicit correction 
   assert.equal(runtime.sheets.V2_bills.rows[0].total_amount, 9100);
   assert.equal(runtime.sheets.V2_bills.rows[0].discount_amount, 600);
   assert.equal(runtime.sheets.V2_bills.rows[0].tenant_visible_note, '入住前溢收折抵');
+});
+
+// 2026-12: 403/405/406/502/505 had a renewal waiting for the tenant's
+// signature. December picked the renewal, which has no bills of its own, so
+// the meter page showed no previous reading for these rooms.
+const expiredLease = {
+  workspace_id: '', landlord_id: 'L1', contract_id: 'C0', tenant_id: 'T1',
+  room_id: 'R1', property_id: 'P1', contract_status: 'active',
+  start_date: '2025-10-04', end_date: '2026-10-03', rent_amount: 7500
+};
+const renewal = {
+  contract_id: 'C1', previous_contract_id: 'C0', signing_mode: 'renewal',
+  contract_status: 'pending_tenant_signature', status: 'pending',
+  start_date: '2026-10-03', end_date: '2027-10-02', rent_amount: 7500
+};
+const novemberBill = {
+  workspace_id: '', landlord_id: 'L1', contract_id: 'C0', tenant_id: 'T1',
+  room_id: 'R1', bill_id: 'B0', bill_month: '2026-11',
+  previous_meter_reading: 19072.2, current_meter_reading: 19514.1, payment_status: 'paid'
+};
+
+test('a renewal continues from the last bill of the lease it renews', () => {
+  const runtime = createRuntime({ room: { room_name: '403', current_contract_id: 'C0' },
+    contract: renewal, extraContracts: [expiredLease], bills: [novemberBill] });
+  const item = runtime.init('2026-12');
+  assert.equal(item.contract_id, 'C1');
+  assert.equal(item.previous_meter, 19514.1);
+  assert.equal(item.previous_meter_locked, true);
+  assert.equal(item.previous_meter_source_label, '續約前租約帳單 2026-11');
+  const result = runtime.submit({ current_meter_reading: 19700 }, '2026-12');
+  assert.equal(result.success, true, result.message);
+  const bill = runtime.newBill();
+  assert.equal(Number(bill.previous_meter), 19514.1);
+  assert.equal(Number(bill.current_meter_reading), 19700);
+  assert.equal(runtime.sheets.V2_contracts.rows[1].contract_status, 'active', 'billing never edits the old lease');
+});
+
+test("a renewal's own bill wins over the old lease's bill", () => {
+  const own = { ...novemberBill, workspace_id: 'W1', contract_id: 'C1', bill_id: 'B1', bill_month: '2026-12', current_meter_reading: 19700 };
+  const runtime = createRuntime({ room: { current_contract_id: 'C1' },
+    contract: renewal, extraContracts: [expiredLease], bills: [novemberBill, own] });
+  const item = runtime.init('2027-01');
+  assert.equal(item.previous_meter, 19700);
+  assert.equal(item.previous_meter_source_label, '同租約前期帳單 2026-12');
+});
+
+test("a renewal's own move-in reading wins over the old lease's bill", () => {
+  const runtime = createRuntime({ room: { current_contract_id: 'C1' },
+    contract: renewal, extraContracts: [expiredLease], bills: [novemberBill],
+    checkins: [{ workspace_id: 'W1', contract_id: 'C1', tenant_id: 'T1', room_id: 'R1', first_meter_reading: 19600 }] });
+  assert.equal(runtime.init('2026-12').previous_meter, 19600);
+});
+
+for (const [label, previous] of [
+  ['a different tenant', { tenant_id: 'T9' }],
+  ['a different room', { room_id: 'R9' }]
+]) {
+  test(`a lease of ${label} never hands its meter to the renewal`, () => {
+    const runtime = createRuntime({ room: { current_contract_id: 'C1' },
+      contract: renewal, extraContracts: [{ ...expiredLease, ...previous }],
+      bills: [{ ...novemberBill, ...previous }] });
+    assertRequired(runtime, {}, '2026-12');
+  });
+}
+
+test('a duplicated predecessor id is ambiguous and never links', () => {
+  const runtime = createRuntime({ room: { current_contract_id: 'C1' },
+    contract: renewal, extraContracts: [expiredLease, { ...expiredLease }], bills: [novemberBill] });
+  assertRequired(runtime, {}, '2026-12');
 });

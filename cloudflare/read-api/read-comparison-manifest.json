@@ -1,6 +1,6 @@
 {
   "format": "cmwebs-read-comparison-v1",
-  "comparison_version": "read-5041b8e924ea2c1455d1e3cb9c1505035f8bcdbaf5355238a1785145013e620f",
+  "comparison_version": "read-5758abec312d6efec76eb6cb8e2a6815172d83f6249e9a810ef6406976a7a43f",
   "sources": {
     "announce.html": "5af9654f23862e2926be52273b2848fd2ec7b834ccb6747593b9717a14c2694d",
     "apps-script/TESTS.js": "42a3c14b4cd8262d2a75f822f8193cf8ba06408b047514c9776fdb261b849d5e",
@@ -8,7 +8,7 @@
     "apps-script/V2_API.js": "61c1234409d2d01eacf929e4d531705a97042ea7fb80f6ce816158698a884e42",
     "apps-script/V2_AUTO_PAYMENT_REMINDER.js": "bead14f68ad3238c59ec50df03a61310fc9d4aef9cbffe3b9fc90310bb9d0364",
     "apps-script/V2_BANK_EMAIL_RECEIPTS.js": "67f95f22572faa85e1af69ecb572b913781114e3722e99590a2c4bd24cbe66d2",
-    "apps-script/V2_BILLING_MANAGEMENT.js": "4d8f93a2fb46f5c2b6b6933f04ed0c48e950281ae106cccab795a275afbd9a21",
+    "apps-script/V2_BILLING_MANAGEMENT.js": "8842bedbde76b7c2046741be0eb60dadabf729c227d45238c4ce0a4b99c38acf",
     "apps-script/V2_BILL_CANCELLATION.js": "aa4da0b07d8a29b4821bb29fba1ed467b3c7b561f1d27b71a6bf5e03d50177d9",
     "apps-script/V2_BILL_NOTIFICATIONS.js": "6d2a02da44f85400a3438c566ea5cc30ea5f1bac5044441d7f204107f9aba011",
     "apps-script/V2_CANONICAL_BILLING_TRUTH.js": "e840c4e5f39f84132830f45adc0ac63028a03904c346cec042d4583bb5871316",
