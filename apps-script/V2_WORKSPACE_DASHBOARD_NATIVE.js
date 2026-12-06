@@ -1387,10 +1387,13 @@ function workspaceDashboardBuildHomeData_(
       workspaceDashboardRoomIsOperational_
     );
 
+  // A tenant still living in the room after the lease end date (renewal not
+  // signed yet) is still a current tenant.
   const activeContracts =
-    data.contracts.filter(
-      workspaceDashboardContractIsCurrent_
-    );
+    data.contracts.filter(function (contract) {
+      return workspaceDashboardContractIsCurrent_(contract) ||
+        workspaceDashboardContractIsRenewalRecoveryEligible_(contract);
+    });
 
   const tenantsById = {};
   const roomsById = {};

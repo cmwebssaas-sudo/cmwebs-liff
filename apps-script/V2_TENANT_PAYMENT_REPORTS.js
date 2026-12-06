@@ -118,6 +118,16 @@ function tenantPaymentReportBillMatchesCanonical_(
       ).trim();
 
     if (
+      field === 'contract_id' &&
+      rowValue &&
+      canonicalValue &&
+      typeof v2CanonicalBillContractInLease_ === 'function' &&
+      v2CanonicalBillContractInLease_(rowValue, canonical)
+    ) {
+      return true;
+    }
+
+    if (
       options.require_complete_identity === true
     ) {
       return Boolean(

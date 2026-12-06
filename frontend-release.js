@@ -5,7 +5,7 @@
  */
 window.CMWEBS_RELEASE_VERSION = '20261114-paper-renewal-v1';
 // Generated comparison identity survives flags-only asset publications.
-window.CMWEBS_READ_COMPARISON_VERSION = "read-153c611eb72c1ebeec95dc7569ba3fd21cf7e3acefec117ff5256dba46756c17";
+window.CMWEBS_READ_COMPARISON_VERSION = "read-5b54cc7cde73d75ab98c29d1dc888b736bb965183b9d83a48f8a088fd70558a7";
 
 // Publish one verified endpoint here only after preceding release gates pass.
 window.CMWEBS_READ_API_URL = 'https://cmwebs-read-api.buyhotart.workers.dev';

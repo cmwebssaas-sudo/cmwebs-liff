@@ -19,6 +19,9 @@ status 為 pending／unmatched／settled／other；notification_status 為技術
 `V2_bank_payer_links`：link_id、workspace_id、payment_account_id、payer_bank、
 payer_last5、tenant_id、contract_id、status、confirmed_by、confirmed_at。
 末五碼按文字儲存，只在已確認付款後建立關聯。銀行＋末五碼不作全域唯一身份。
+關聯辨識的是房客（`tenant_id`），不是單一租約：續約（不論是否已簽）換了新的
+`contract_id`，同一付款帳戶仍可自動配對同房客、金額相同且唯一的帳單；`contract_id`
+只記錄當時確認的租約。對到兩位以上房客或兩張同額帳單時仍不自動配對。
 
 由顯式 runBankEmailReceiptMigration 增補表／欄位；不自動變更原帳單。
 BPR付款回報沿用原V2_payment_reports與V2_payments，不刪legacy欄位。
