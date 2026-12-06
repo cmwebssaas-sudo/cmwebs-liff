@@ -82,6 +82,44 @@ function v2CanonicalBillMonthKey_(value) {
 }
 
 
+// A renewal (signed or still unsigned) continues the same lease: the tenant
+// keeps living there and its bills belong to the tenant's current lease.
+function v2CanonicalLeaseFamilyContractIds_(contracts, contract) {
+  const familyKey = function (row) {
+    return v2CanonicalBillingKey_(
+      row.contract_family_id || row.renewed_from_contract_id || row.contract_id
+    );
+  };
+  const contractId = v2CanonicalBillingKey_(contract && contract.contract_id);
+  if (!contractId) return [];
+  const family = familyKey(contract);
+  const tenantId = v2CanonicalBillingKey_(contract.tenant_id);
+  const roomId = v2CanonicalBillingKey_(contract.room_id);
+  const ids = (contracts || []).filter(function (row) {
+    return (
+      familyKey(row) === family &&
+      v2CanonicalBillingKey_(row.tenant_id) === tenantId &&
+      v2CanonicalBillingKey_(row.room_id) === roomId
+    );
+  }).map(function (row) {
+    return v2CanonicalBillingKey_(row.contract_id);
+  });
+  return ids.indexOf(contractId) >= 0 ? ids : [contractId].concat(ids);
+}
+
+
+function v2CanonicalBillContractInLease_(billContractId, identity) {
+  const key = v2CanonicalBillingKey_(billContractId);
+  const family = Array.isArray(identity.contract_family_ids)
+    ? identity.contract_family_ids.map(v2CanonicalBillingKey_)
+    : [];
+  return (
+    key === v2CanonicalBillingKey_(identity.contract_id) ||
+    (key !== '' && family.indexOf(key) >= 0)
+  );
+}
+
+
 function v2CanonicalBillsForTenantContract_(bills, identity) {
   const workspaceId = v2CanonicalBillingKey_(identity.workspace_id);
   const tenantId = v2CanonicalBillingKey_(identity.tenant_id);
@@ -95,7 +133,7 @@ function v2CanonicalBillsForTenantContract_(bills, identity) {
     return (
       v2CanonicalBillingKey_(bill.workspace_id) === workspaceId &&
       v2CanonicalBillingKey_(bill.tenant_id) === tenantId &&
-      v2CanonicalBillingKey_(bill.contract_id) === contractId &&
+      v2CanonicalBillContractInLease_(bill.contract_id, identity) &&
       !v2CanonicalBillIsVoided_(bill)
     );
   });

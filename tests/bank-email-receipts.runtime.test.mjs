@@ -81,6 +81,16 @@ test('learned payer never falls back to another tenant amount; shared suffix rem
   assert.equal(c.bankReceiptMatch_(r,[bill('other',{tenant_id:'tenant-b',contract_id:'lease-b'})],[link]).bill_id,'');
   assert.equal(c.bankReceiptMatch_(r,[bill()],[link,{...link,tenant_id:'tenant-b',contract_id:'lease-b'}]).bill_id,'');
 });
+test('learned payer still matches the same tenant after renewal, signed or not',()=>{
+  const c=runtime().ctx;const r=receipt({workspace_id:'ws-a',payment_account_id:'acct-a'});
+  const link={workspace_id:'ws-a',payment_account_id:'acct-a',payer_bank:r.payer_bank,payer_last5:r.payer_last5,tenant_id:'tenant-a',contract_id:'lease-a',status:'active'};
+  const renewalBill=bill('renewal-bill',{contract_id:'lease-a-renewal'});
+  assert.deepEqual(json(c.bankReceiptMatch_(r,[renewalBill],[link])),{bill_id:'renewal-bill',reason:'payer_and_amount'});
+  const afterRenewal=[link,{...link,contract_id:'lease-a-renewal'}];
+  assert.deepEqual(json(c.bankReceiptMatch_(r,[renewalBill],afterRenewal)),{bill_id:'renewal-bill',reason:'payer_and_amount'});
+  assert.equal(c.bankReceiptMatch_(r,[renewalBill,bill('second-room',{contract_id:'lease-c',room_id:'room-c'})],[link]).reason,'amount_ambiguous');
+  assert.equal(c.bankReceiptMatch_(r,[bill('other',{tenant_id:'tenant-b',contract_id:'lease-a-renewal'})],[link]).reason,'payer_amount_mismatch');
+});
 test('intake persists and notifies once, never pays a bill; distinct notice IDs stay distinct',()=>{
   const r=runtime();intake(r);intake(r);intake(r,{notification_number:'SYNTH-002'});
   assert.equal(r.ctx.bankReceiptRows_('V2_bank_email_receipts').length,2);assert.equal(r.notices.length,2);

@@ -110,10 +110,11 @@ function bankReceiptMatch_(receipt,bills,links,scope) {
   const eligible=bills.filter(function(b){return bankReceiptBillEligible_(b,receipt.workspace_id,scope);});
   const known=links.filter(function(link){return link.status==='active'&&link.workspace_id===receipt.workspace_id&&link.payment_account_id===receipt.payment_account_id&&
     receipt.payer_bank&&receipt.payer_last5&&link.payer_bank===receipt.payer_bank&&link.payer_last5===receipt.payer_last5;});
-  const identities={};known.forEach(function(link){identities[link.tenant_id+'|'+link.contract_id]=link;});
+  // A learned payer identifies the tenant, not one lease: renewals (signed or not) get a new contract_id.
+  const identities={};known.forEach(function(link){identities[link.tenant_id]=link;});
   if(Object.keys(identities).length>1)return {bill_id:'',reason:'payer_ambiguous'};
   let candidates=eligible.filter(function(b){return Number(b.total_amount)===Number(receipt.amount);});
-  if(known.length)candidates=candidates.filter(function(b){return b.tenant_id===known[0].tenant_id&&b.contract_id===known[0].contract_id;});
+  if(known.length)candidates=candidates.filter(function(b){return b.tenant_id===known[0].tenant_id;});
   // Duplicate IDs also fail closed; never choose first/oldest bill silently.
   return candidates.length===1?{bill_id:candidates[0].bill_id,reason:known.length?'payer_and_amount':'amount'}:
     {bill_id:'',reason:candidates.length?'amount_ambiguous':known.length?'payer_amount_mismatch':'no_amount_match'};

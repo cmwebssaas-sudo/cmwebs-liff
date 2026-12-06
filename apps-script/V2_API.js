@@ -918,6 +918,13 @@ function tenantBillsRuntimeResolveIdentity_(
       tenantBillsRuntimeText_(
         contract.contract_id
       ),
+    contract_family_ids:
+      typeof v2CanonicalLeaseFamilyContractIds_ !== 'function'
+        ? [tenantBillsRuntimeText_(contract.contract_id)]
+        : v2CanonicalLeaseFamilyContractIds_(
+        contracts,
+        contract
+      ),
     workspace_id: workspaceId,
     property_id:
       tenantBillsRuntimeFirst_(

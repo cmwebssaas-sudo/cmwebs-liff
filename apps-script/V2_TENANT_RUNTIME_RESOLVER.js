@@ -1121,6 +1121,16 @@ function tenantRuntimeResolveCanonicalFromSnapshot_(
       ) ||
       tenantRuntimeText_(contract.tenant_email),
     contract_id: contractId,
+    contract_family_ids:
+      typeof v2CanonicalLeaseFamilyContractIds_ !== 'function'
+        ? [contractId]
+        : v2CanonicalLeaseFamilyContractIds_(
+        tenantRuntimeRequireSheet_(
+          source,
+          V2_TENANT_RUNTIME_DATA_SHEETS_.contracts
+        ).rows,
+        contract
+      ),
     contract_status:
       tenantRuntimeFirst_(
         contract,
