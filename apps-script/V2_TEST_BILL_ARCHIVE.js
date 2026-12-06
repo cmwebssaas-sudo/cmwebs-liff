@@ -1,6 +1,6 @@
 // ==================================================
 // CMWebs V2 Test Bill Archive
-// 一次性封存已停用房間的測試帳單
+// 一次性封存已停用房間的測試帳單；房東作廢未繳帳單
 // ==================================================
 
 function landlordTestBillArchiveText_(value) {
@@ -73,14 +73,82 @@ function landlordTestBillArchiveIsUnpaid_(bill) {
 }
 
 
+const LANDLORD_BILL_VOID_MODES_ = {
+  test_archive: {
+    operation: 'landlord_bill_test_archive',
+    require_closed_room: true,
+    code_label: 'ARCHIVE',
+    reason_label: '封存原因',
+    missing_reason_message: '請填寫測試帳單封存原因',
+    already_code: 'BILL_ALREADY_ARCHIVED',
+    already_message: '此帳單已完成作廢封存',
+    not_unpaid_message: '只有未付款帳單可以作廢封存',
+    has_payment_message: '此帳單已有付款紀錄，不可作廢封存',
+    success_code: 'TEST_BILL_ARCHIVED',
+    success_message: '測試帳單已作廢並封存，不會建立付款紀錄或發送通知',
+    failed_code: 'TEST_BILL_ARCHIVE_FAILED',
+    failed_message: '測試帳單封存失敗',
+    error_code: 'TEST_BILL_ARCHIVE_ERROR'
+  },
+  void: {
+    operation: 'landlord_bill_void',
+    require_closed_room: false,
+    code_label: 'VOID',
+    reason_label: '作廢原因',
+    missing_reason_message: '請填寫帳單作廢原因',
+    already_code: 'BILL_ALREADY_VOIDED',
+    already_message: '此帳單已作廢',
+    not_unpaid_message: '只有未付款帳單可以作廢',
+    has_payment_message: '此帳單已有付款紀錄，不可作廢',
+    success_code: 'BILL_VOIDED',
+    success_message: '帳單已作廢：不再列入欠款、催繳與營收，不會建立付款紀錄或發送通知',
+    failed_code: 'BILL_VOID_FAILED',
+    failed_message: '帳單作廢失敗',
+    error_code: 'BILL_VOID_ERROR'
+  }
+};
+
+
 function archiveTestLandlordBillByLineUid_(
   landlordLineUserId,
   billId,
   archiveReason
 ) {
+  return landlordBillVoidByLineUid_(
+    landlordLineUserId,
+    billId,
+    archiveReason,
+    LANDLORD_BILL_VOID_MODES_.test_archive
+  );
+}
+
+
+// Voids any unpaid bill without a payment record, e.g. a bill issued for a
+// month after the tenant already moved out. Owner/admin only (enforced by
+// cancelV2BillForAccess_).
+function voidLandlordBillByLineUid_(
+  landlordLineUserId,
+  billId,
+  voidReason
+) {
+  return landlordBillVoidByLineUid_(
+    landlordLineUserId,
+    billId,
+    voidReason,
+    LANDLORD_BILL_VOID_MODES_.void
+  );
+}
+
+
+function landlordBillVoidByLineUid_(
+  landlordLineUserId,
+  billId,
+  reason,
+  mode
+) {
   landlordLineUserId = landlordTestBillArchiveText_(landlordLineUserId);
   billId = landlordTestBillArchiveText_(billId);
-  archiveReason = landlordTestBillArchiveText_(archiveReason);
+  reason = landlordTestBillArchiveText_(reason);
 
   if (!landlordLineUserId) {
     return workspaceResult_(
@@ -98,27 +166,27 @@ function archiveTestLandlordBillByLineUid_(
     );
   }
 
-  if (!archiveReason) {
+  if (!reason) {
     return workspaceResult_(
       false,
-      'MISSING_ARCHIVE_REASON',
-      '請填寫測試帳單封存原因'
+      'MISSING_' + mode.code_label + '_REASON',
+      mode.missing_reason_message
     );
   }
 
-  if (archiveReason.length < 3) {
+  if (reason.length < 3) {
     return workspaceResult_(
       false,
-      'ARCHIVE_REASON_TOO_SHORT',
-      '封存原因至少需要 3 個字'
+      mode.code_label + '_REASON_TOO_SHORT',
+      mode.reason_label + '至少需要 3 個字'
     );
   }
 
-  if (archiveReason.length > 300) {
+  if (reason.length > 300) {
     return workspaceResult_(
       false,
-      'ARCHIVE_REASON_TOO_LONG',
-      '封存原因最多 300 字'
+      mode.code_label + '_REASON_TOO_LONG',
+      mode.reason_label + '最多 300 字'
     );
   }
 
@@ -157,35 +225,37 @@ function archiveTestLandlordBillByLineUid_(
     ) {
       return workspaceResult_(
         true,
-        'BILL_ALREADY_ARCHIVED',
-        '此帳單已完成作廢封存',
+        mode.already_code,
+        mode.already_message,
         { bill_id: billId }
       );
     }
 
-    const roomRows =
-      typeof billingGetWorkspaceRows_ === 'function'
-        ? billingGetWorkspaceRows_(roomSheet, access)
-        : [];
-    const room = roomRows.find(function (row) {
-      return landlordTestBillArchiveText_(row.room_id) ===
-        landlordTestBillArchiveText_(bill.room_id);
-    });
+    if (mode.require_closed_room) {
+      const roomRows =
+        typeof billingGetWorkspaceRows_ === 'function'
+          ? billingGetWorkspaceRows_(roomSheet, access)
+          : [];
+      const room = roomRows.find(function (row) {
+        return landlordTestBillArchiveText_(row.room_id) ===
+          landlordTestBillArchiveText_(bill.room_id);
+      });
 
-    if (!room) {
-      return workspaceResult_(
-        false,
-        'ROOM_NOT_FOUND',
-        '找不到帳單對應房間或無權限存取'
-      );
-    }
+      if (!room) {
+        return workspaceResult_(
+          false,
+          'ROOM_NOT_FOUND',
+          '找不到帳單對應房間或無權限存取'
+        );
+      }
 
-    if (!landlordTestBillArchiveIsClosedRoom_(room)) {
-      return workspaceResult_(
-        false,
-        'ROOM_ACCOUNT_ACTIVE',
-        '只有已關閉的房間帳號可以封存測試帳單'
-      );
+      if (!landlordTestBillArchiveIsClosedRoom_(room)) {
+        return workspaceResult_(
+          false,
+          'ROOM_ACCOUNT_ACTIVE',
+          '只有已關閉的房間帳號可以封存測試帳單'
+        );
+      }
     }
 
     if (!landlordTestBillArchiveIsUnpaid_(bill)) {
@@ -195,8 +265,8 @@ function archiveTestLandlordBillByLineUid_(
           ? 'BILL_HAS_PAYMENT'
           : 'BILL_NOT_UNPAID',
         landlordTestBillArchiveText_(bill.payment_id)
-          ? '此帳單已有付款紀錄，不可作廢封存'
-          : '只有未付款帳單可以作廢封存'
+          ? mode.has_payment_message
+          : mode.not_unpaid_message
       );
     }
 
@@ -211,7 +281,7 @@ function archiveTestLandlordBillByLineUid_(
     const cancellation = cancelV2BillForAccess_(
       access,
       billId,
-      archiveReason,
+      reason,
       {
         bill_id: landlordTestBillArchiveText_(bill.bill_id),
         tenant_id: landlordTestBillArchiveText_(bill.tenant_id),
@@ -224,27 +294,27 @@ function archiveTestLandlordBillByLineUid_(
         total_amount: Math.round(Number(bill.total_amount || 0)),
         expected_bill_status:
           landlordTestBillArchiveText_(bill.bill_status || 'issued').toLowerCase(),
-        require_closed_room_account: true
+        require_closed_room_account: mode.require_closed_room
       }
     );
 
     if (!cancellation || cancellation.success !== true) {
       return cancellation || workspaceResult_(
         false,
-        'TEST_BILL_ARCHIVE_FAILED',
-        '測試帳單封存失敗'
+        mode.failed_code,
+        mode.failed_message
       );
     }
 
     const result = Object.assign({}, cancellation, {
-      code: 'TEST_BILL_ARCHIVED',
-      message: '測試帳單已作廢並封存，不會建立付款紀錄或發送通知'
+      code: mode.success_code,
+      message: mode.success_message
     });
 
     if (typeof workspaceRecordOperationActor_ === 'function') {
       workspaceRecordOperationActor_(
         access,
-        'landlord_bill_test_archive',
+        mode.operation,
         result,
         {
           target_type: 'bill',
@@ -252,7 +322,7 @@ function archiveTestLandlordBillByLineUid_(
           secondary_target_id:
             landlordTestBillArchiveText_(bill.room_id),
           operation_status: 'closed',
-          detail: 'reason=' + archiveReason
+          detail: 'reason=' + reason
         }
       );
     }
@@ -261,8 +331,8 @@ function archiveTestLandlordBillByLineUid_(
   } catch (error) {
     return workspaceResult_(
       false,
-      'TEST_BILL_ARCHIVE_ERROR',
-      '測試帳單封存失敗：' + error.message
+      mode.error_code,
+      mode.failed_message + '：' + error.message
     );
   }
 }

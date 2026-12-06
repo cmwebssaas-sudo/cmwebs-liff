@@ -1946,6 +1946,19 @@ if (v2Action === 'landlord_bill_test_archive') {
   );
 }
 
+if (v2Action === 'landlord_bill_void') {
+  const result =
+    voidWorkspaceLandlordBillByLineUid_(
+      lineUserId,
+      String(e.parameter.bill_id || '').trim(),
+      String(e.parameter.void_reason || '').trim()
+    );
+
+  return bridge === '1'
+    ? htmlBridgeOutput_(result, requestId)
+    : jsonOutput_(result, callback);
+}
+
 if (
   v2Action ===
   'landlord_paid_bills_init'
@@ -3686,6 +3699,31 @@ function dispatchV2Post_(e) {
               getManualSettlementStatusByLineUid_(
                 principal.data.principal_line_user_id,
                 request.bill_id || ''
+              );
+          }
+
+          return htmlBridgeOutput_(
+            result,
+            request.request_id || ''
+          );
+        }
+
+        // Desktop Email write: the principal is resolved from the Email
+        // session, then the Workspace proxy re-checks payment_write and the
+        // cancellation core requires owner/admin under the script lock.
+        if (useBridge && action === 'landlord_bill_void') {
+          result = resolveLandlordReadBridgePrincipal_();
+          const principal =
+            result && result.success === true
+              ? result
+              : null;
+
+          if (principal) {
+            result =
+              voidWorkspaceLandlordBillByLineUid_(
+                principal.data.principal_line_user_id,
+                String(request.bill_id || '').trim(),
+                String(request.void_reason || '').trim()
               );
           }
 

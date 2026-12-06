@@ -2957,7 +2957,9 @@
         landlord_arrears: true,
         landlord_bill_manual_settlement_status: true,
         landlord_bill_test_archive_candidates: true,
-        landlord_payment_calendar: true
+        landlord_payment_calendar: true,
+        // Write supported by the Email POST bridge.
+        landlord_bill_void: true
       };
 
       if (desktopReadActions[action] === true) {
@@ -3228,7 +3230,25 @@
                     作廢測試帳單
                   </button>
                 `
-                : ''
+                : `
+                  <button
+                    class="btn btn-danger-soft full-action"
+                    data-bill-id="${escapeHtml(
+                      billId
+                    )}"
+                    onclick="voidBill(
+                      this.dataset.billId
+                    )"
+                    ${
+                      billId
+                        ? ''
+                        : 'disabled'
+                    }
+                    title="例如房客已退房、這期不應收費；作廢後不列入欠款與營收"
+                  >
+                    作廢帳單
+                  </button>
+                `
             }
           </div>
         </article>
@@ -3923,6 +3943,80 @@
 
 
     // ==================================================
+    // 作廢帳單（未繳、無付款紀錄）
+    // ==================================================
+
+    async function voidBill(
+      billId
+    ) {
+      const normalizedBillId =
+        rawText(billId).trim();
+      const item =
+        findArrearByBillId(
+          normalizedBillId
+        );
+
+      if (!item) {
+        showAlert('找不到指定帳單');
+        return;
+      }
+
+      const confirmed = window.confirm(
+        '確定要作廢帳單 ' + normalizedBillId + '（' +
+        (rawText(item.room_name).trim() || '-') + '・' +
+        (rawText(item.tenant_name).trim() || '-') + '）嗎？\n\n' +
+        '作廢後不會建立付款紀錄、不會發送 LINE，也不再列入欠款、催繳與營收；帳單會保留在歷史資料中。已付款或有付款紀錄的帳單不能作廢。'
+      );
+
+      if (!confirmed) {
+        return;
+      }
+
+      const reason = window.prompt(
+        '請輸入作廢原因（至少 3 個字）',
+        '房客已退房，此期不收費'
+      );
+
+      if (!reason || reason.trim().length < 3) {
+        showAlert('作廢原因至少需要 3 個字');
+        return;
+      }
+
+      try {
+        const response = await callApi(
+          'landlord_bill_void',
+          {
+            bill_id: normalizedBillId,
+            void_reason: reason.trim()
+          },
+          60000
+        );
+
+        showArchiveSuccessNotice(
+          normalizedBillId,
+          '帳單 ' + normalizedBillId + ' 已作廢，重新整理後不會再列入欠款清單。'
+        );
+
+        showAlert(
+          '作廢成功。\n\n' +
+          (
+            response.message ||
+            '帳單已作廢。'
+          ),
+          function () {
+            setTimeout(loadPage, 500);
+          }
+        );
+      } catch (error) {
+        showAlert(
+          error.message ||
+          String(error)
+        );
+      }
+    }
+
+
+    // ==================================================
     // 手動確認已繳
     // ==================================================
 
@@ -4456,7 +4550,8 @@
     // ==================================================
 
     function showArchiveSuccessNotice(
-      billId
+      billId,
+      customMessage
     ) {
       const notice = document.getElementById(
         'archiveSuccessNotice'
@@ -4473,6 +4568,7 @@
         rawText(billId).trim();
 
       message.textContent =
+        customMessage ||
         '測試帳單 ' +
         (normalizedBillId || '-') +
         ' 已封存，重新整理後不會再列入欠款清單。';

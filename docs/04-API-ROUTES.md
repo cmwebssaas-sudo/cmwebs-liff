@@ -212,6 +212,22 @@ data, or treats `test=1` as an authorization signal. Repeated calls on an
 already voided bill are handled by the shared cancellation service without
 rewriting the original cancellation record.
 
+`landlord_bill_void` (2026-12-06) is the general landlord void for an unpaid
+bill that should not exist, for example a month issued after the tenant had
+already moved out. It accepts `bill_id` and a required `void_reason` (3–300
+characters) and uses the same path as `landlord_bill_test_archive` without the
+closed-room requirement: Workspace `payment_write` policy, bill resolved inside
+the Workspace, unpaid with no payment record, then `cancelV2BillForAccess_`,
+which also requires an owner or admin membership and rechecks everything under
+the script lock. The bill keeps its row with `bill_status=cancelled`, so it
+leaves arrears, automatic reminders and revenue. No payment is created and no
+LINE message is sent. A second call on a voided bill returns
+`BILL_ALREADY_VOIDED`. The arrears page shows 「作廢帳單」 on every unpaid bill
+that is not a closed-room test candidate. Desktop Email sessions reach it
+through the POST bridge: the principal comes from the Email session and then
+takes the same proxy and cancellation checks. Void a bill **before** contract
+checkout, because checkout marks every unpaid bill on the contract as paid.
+
 ## Route inventory
 
 ### 2026-09-29 V2 room-occupancy and LINE-return correction (Production Version 193 / PR #178)
@@ -348,6 +364,7 @@ landlord_bill_notifications_send
 landlord_bill_reopen
 landlord_bill_test_archive_candidates
 landlord_bill_test_archive
+landlord_bill_void
 landlord_billing_init
 landlord_bills_generate
 landlord_bill_apply_initial_rent_credit

@@ -120,7 +120,7 @@ const V2_READ_REPLICA_ACTIONS_ = (function() {
     landlord_room_archive landlord_room_save landlord_room_website_save`,
     ['V2_rooms','V2_properties','V2_contracts','V2_bills']);
   routes(`landlord_bank_receipt_confirm landlord_bill_apply_initial_rent_credit landlord_bill_manual_settle
-    landlord_bill_reopen landlord_bill_test_archive landlord_bills_generate
+    landlord_bill_reopen landlord_bill_test_archive landlord_bill_void landlord_bills_generate
     landlord_payment_report_settle landlord_payment_report_update tenant_payment_report_submit`,
     ['V2_bills','V2_payments','V2_payment_reports','V2_rooms','V2_contracts']);
   routes(`landlord_contract_checkout_complete landlord_contract_checkout_evidence_upload
