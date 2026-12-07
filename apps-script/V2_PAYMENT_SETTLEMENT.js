@@ -1862,7 +1862,9 @@ function buildSettlementSuccessNotice_(
       ),
     '帳單月份：' +
       (
-        data.bill_month ||
+        (typeof manualSettlementNormalizeBillMonth_ === 'function'
+          ? manualSettlementNormalizeBillMonth_(data.bill_month)
+          : data.bill_month) ||
         '-'
       ),
     '付款金額：NT$ ' +

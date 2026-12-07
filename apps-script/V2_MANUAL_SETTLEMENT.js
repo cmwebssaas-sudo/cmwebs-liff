@@ -3205,7 +3205,9 @@ function manualSettlementBuildTenantNotice_(
       ),
     '帳單月份：' +
       (
-        data.bill_month ||
+        manualSettlementNormalizeBillMonth_(
+          data.bill_month
+        ) ||
         '-'
       ),
     '付款日期：' +
