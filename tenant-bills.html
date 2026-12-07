@@ -1533,7 +1533,7 @@
       if (!liff.isLoggedIn()) {
         liff.login({
           redirectUri:
-            location.href
+            CMWebsLiffConfig.tenantLoginRedirectUri()
         });
 
         return false;

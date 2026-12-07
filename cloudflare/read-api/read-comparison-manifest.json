@@ -1,6 +1,6 @@
 {
   "format": "cmwebs-read-comparison-v1",
-  "comparison_version": "read-5b54cc7cde73d75ab98c29d1dc888b736bb965183b9d83a48f8a088fd70558a7",
+  "comparison_version": "read-a39b7ffff8ae171d893f29a166657118f444074b9f69eb683bd09b7cfe5f1c60",
   "sources": {
     "announce.html": "5af9654f23862e2926be52273b2848fd2ec7b834ccb6747593b9717a14c2694d",
     "apps-script/TESTS.js": "42a3c14b4cd8262d2a75f822f8193cf8ba06408b047514c9776fdb261b849d5e",
@@ -182,7 +182,7 @@
     "landlord-tenants.html": "d05438c94e3101e1388ea31d2f99f3dded4a0562fbb5f57b2f45d284a19f4f2a",
     "landlord-workspaces.html": "9f2ba71b753dd963b72c0d89f788cbceab13dd436c48b1632d4c45838bb605e5",
     "landlord.html": "10d9f0d98c405b074578502fc3c56fba108fa4b1df80f90d3aa9b7cff5b78bf8",
-    "liff-config.js": "5c969861b5560f8bd6a39b7fca8241e7a817967f13a0bd475a9bb7361b24f4b0",
+    "liff-config.js": "54e9628be1e01669184f00793d22c2edc19261149e1ab288726de7db4e8dc88c",
     "liff-request-auth.js": "567e106c8b00e7ffabc9cb7f3e37b638ed7c3da8e8be8963f0934c1410b146e9",
     "meter.html": "a8e3b079a85d6c76f8826ab9f565f01f840f00152a8821c3cf60ac124ed730d2",
     "new-lease.html": "dcf2e47a0b5969dcfa7a4d79373450ede538dc8092dc06ea4c345d4216ccb934",
@@ -196,15 +196,15 @@
     "scripts/generate-read-comparison.mjs": "9faf1b8afe33454a7100d0a918ac2d5b26cf1a0bea95ca77d5f7bd65781f6a1b",
     "scripts/generate-read-replica-schema.mjs": "3030f2fa54cb828a22d118dd5633b37aef50eef05887c374fa458f641094ed09",
     "scripts/generate-shadow-fields.mjs": "38bd8834826f45ca6f2919de90689cd36f6eecb22794aa25002a7e578e235d6e",
-    "tenant-bills.html": "9454ebf5110e71d49a6fd32997cb834378524ef9103dc46cebf147c705e08fb3",
+    "tenant-bills.html": "56d0d9eda7629875aa0ac840b9dd64377f7dbf54eb3bf94975c02e4f2f5d0985",
     "tenant-bind.html": "5c651721e92df8390b82a174074a0d44946cc46afe4de773c09d18aa808c5f64",
     "tenant-checkin.html": "c48dfa43df7c937cf1a8a17b8c7aaf83f5d0c86f654bb904500fb3584b92ae62",
-    "tenant-contract.html": "37a5619a8cce370a17e251f9a0b2bf99dac75eba31c4102bcb7802b9bf4d21af",
+    "tenant-contract.html": "5615e612dcfed28e4365ae39cc69cb012c89152e776989b72ffa9aafac379bf9",
     "tenant-home.html": "39579927abe5bbc4bec5026c6aca7aae3a3ed3cc969272c845b52e04b47c1fbc",
-    "tenant-message.html": "84bfb5321be6d80b1c8a8e6c8b92a125cececbdfd69f6a8e258035d88ec841ac",
+    "tenant-message.html": "01942fd95a4ffde3fa1fbf797f55cf79f91a3895e43dba723f1647c4da5de7f5",
     "tenant-payment-report.html": "39cdf308547281ccb9f575f5e6f25a2179578a4ac2c6cdd983897407e577ce02",
-    "tenant-renewal.html": "2d1c15035d722e655b078df66cf33cdfd57408545a93d3d262bbfe0b564646fa",
-    "tenant-termination.html": "ba3160543a8f24b341b150f7f6be45cc16f58b66165e2eefb08fc13bed000bdc",
+    "tenant-renewal.html": "76a302a7fb22979b007cbec3daa4f81342630433cf046609032fe4318d3ea844",
+    "tenant-termination.html": "ec730afab32c4156db17faacca35d0739a5e6810004d87fcc73660d2716e1fe5",
     "vendor-repair.html": "80514c815692af904d5641d60de9e12d0757dddd9edb7695a36ac5dcd08e1f14",
     "vendor-repair.js": "496cb6b271077510b7878709c66850de4be34c8759e12a3497c5b34f0a9779ef"
   }
