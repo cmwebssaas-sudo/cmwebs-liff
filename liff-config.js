@@ -54,7 +54,28 @@
     return workspaceLiffId() || EXISTING_LIFF_IDS[app];
   }
 
+  // LINE Login returns only to a URL under the LIFF endpoint. The existing
+  // tenant app's endpoint is tenant-bind.html, so every tenant page logs in
+  // through it and names itself in `next`; a deep page URL gets LINE's 400.
+  function tenantLoginRedirectUri() {
+    const here = new URL(global.location.href);
+    const page = here.pathname.split('/').filter(Boolean).pop() || 'tenant-home.html';
+    const entry = new URL('tenant-bind.html', here);
+    // tenant-bind sends an invite to the contract page before any binding check.
+    const invite = here.searchParams.get('invite_id');
+    if (invite) entry.searchParams.set('invite_id', invite);
+    const next = new URLSearchParams();
+    ['bill_id', 'test'].forEach(function (key) {
+      const value = here.searchParams.get(key);
+      if (value) next.set(key, value);
+    });
+    if (next.get('test')) entry.searchParams.set('test', next.get('test'));
+    if (!invite) entry.searchParams.set('next', page + (next.toString() ? '?' + next.toString() : ''));
+    return entry.href;
+  }
+
   global.CMWebsLiffConfig = Object.freeze({
+    tenantLoginRedirectUri: tenantLoginRedirectUri,
     liffId: liffId,
     workspaceLiffId: workspaceLiffId,
     existingLiffIds: EXISTING_LIFF_IDS

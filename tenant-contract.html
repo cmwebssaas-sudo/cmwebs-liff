@@ -2808,7 +2808,7 @@
 
       if (!liff.isLoggedIn()) {
         liff.login({
-          redirectUri: location.href
+          redirectUri: CMWebsLiffConfig.tenantLoginRedirectUri()
         });
 
         return false;
