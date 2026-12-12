@@ -1,10 +1,10 @@
 {
   "format": "cmwebs-read-comparison-v1",
-  "comparison_version": "read-5b54cc7cde73d75ab98c29d1dc888b736bb965183b9d83a48f8a088fd70558a7",
+  "comparison_version": "read-d47ea3c11655280566e33c3770fc3de6cb1bad385868fcd5105e1d07650a7032",
   "sources": {
     "announce.html": "5af9654f23862e2926be52273b2848fd2ec7b834ccb6747593b9717a14c2694d",
     "apps-script/TESTS.js": "42a3c14b4cd8262d2a75f822f8193cf8ba06408b047514c9776fdb261b849d5e",
-    "apps-script/V2_ANNOUNCEMENT_MANAGEMENT.js": "342b2cd0bde9fbde62c21a58e3cd3b2a848e7a96b1ca4a669ab89eb261c6d24a",
+    "apps-script/V2_ANNOUNCEMENT_MANAGEMENT.js": "8682fe1ed816bc591bfef4e80d9ddfe68a95128ca4d805214348ed7689662c94",
     "apps-script/V2_API.js": "0e73733bf5df16ff53f5f4f4e78bd51feef51c37c8348a9732723b58ac3ae33c",
     "apps-script/V2_AUTO_PAYMENT_REMINDER.js": "bead14f68ad3238c59ec50df03a61310fc9d4aef9cbffe3b9fc90310bb9d0364",
     "apps-script/V2_BANK_EMAIL_RECEIPTS.js": "92b337f581201709c10aeacb4378eee1ed43583c909594e20b8e738a4ae365ec",
