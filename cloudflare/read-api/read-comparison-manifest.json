@@ -1,6 +1,6 @@
 {
   "format": "cmwebs-read-comparison-v1",
-  "comparison_version": "read-d47ea3c11655280566e33c3770fc3de6cb1bad385868fcd5105e1d07650a7032",
+  "comparison_version": "read-bb28ed51659bdad044043e680e2947d737a7d406a2bb20d2b9f327392d83b449",
   "sources": {
     "announce.html": "5af9654f23862e2926be52273b2848fd2ec7b834ccb6747593b9717a14c2694d",
     "apps-script/TESTS.js": "42a3c14b4cd8262d2a75f822f8193cf8ba06408b047514c9776fdb261b849d5e",
@@ -139,7 +139,7 @@
     "identity.html": "c237e282140ae64d35c8ce34d2fb4e035daaca90f01e3ba94dee8a8aa33ae707",
     "index.html": "e48d31acde8d8681024ef25445353c24c33caea882a5ebaa8a83ea45a49fea13",
     "landlord-activity.html": "8efa50c07960afb7421d7037a7642885ec875e3ca9f3f91f37e5b8d4d11d230b",
-    "landlord-announcements.html": "105f3de864bf3143a42971e335fb97d9606a43ac813fb03be6b458d8bc62add1",
+    "landlord-announcements.html": "1256a079d70008a01fc730f6350946969adc3d45fdc56b561cdf91690957f4ca",
     "landlord-api.js": "a6c3e828133c65a27374c57dcba50219d1ed475de4e193f01d7df8f2a18730ff",
     "landlord-arrears.html": "e99d794153b6554b69288a4d5e39bbb8f4d118615b2722e4e610981f88694421",
     "landlord-assistant.css": "25f388faeca8b7bbeaad9732c1b475203e38e2453a416ecc9fb8d92418791059",

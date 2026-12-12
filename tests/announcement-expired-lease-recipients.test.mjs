@@ -25,3 +25,13 @@ test('已續約、已退租或尚未開始的租約不列入公告對象', () =>
 test('租期內的有效租約照常列入', () => {
   assert.equal(isCurrent({ contract_status: 'active', start_date: '2025-01-01', end_date: '2099-01-01' }), true);
 });
+
+test('公告發送逾時不自動重送，避免房客收到重複公告', () => {
+  const html = fs.readFileSync(
+    new URL('../landlord-announcements.html', import.meta.url),
+    'utf8'
+  );
+  const start = html.indexOf('function jsonpRequest(');
+  const body = html.slice(start, html.indexOf('function cleanup()', start));
+  assert.match(body, /action ===\s*'landlord_announcements_init' &&\s*Number\(/);
+});
