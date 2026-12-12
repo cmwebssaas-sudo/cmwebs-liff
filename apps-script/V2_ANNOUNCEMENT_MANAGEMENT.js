@@ -4351,12 +4351,27 @@ function announcementContractIsCurrent_(
     return false;
   }
 
+  const currentStatuses = [
+    '',
+    'active',
+    'current',
+    'effective',
+    'signed',
+    'approved'
+  ];
+
+  /*
+   * 租約結束日已過、但尚未退租或續約（狀態仍為 active）
+   * 的房客仍住在房內，公告照常發送。
+   */
   if (
     end &&
     end.getTime() <
       today.getTime()
   ) {
-    return false;
+    return currentStatuses.indexOf(
+      status
+    ) >= 0;
   }
 
   if (
@@ -4366,14 +4381,7 @@ function announcementContractIsCurrent_(
     return true;
   }
 
-  return [
-    '',
-    'active',
-    'current',
-    'effective',
-    'signed',
-    'approved'
-  ].indexOf(
+  return currentStatuses.indexOf(
     status
   ) >= 0;
 }

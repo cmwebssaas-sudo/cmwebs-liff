@@ -1239,7 +1239,13 @@
 
                 cleanup();
 
+                /*
+                 * 只有讀取（init）可以逾時重送；發送、重試未送達
+                 * 是寫入動作，重送會讓房客收到重複公告。
+                 */
                 if (
+                  action ===
+                    'landlord_announcements_init' &&
                   Number(
                     retryCount ||
                     0
@@ -1261,7 +1267,10 @@
 
                 reject(
                   new Error(
-                    'API 載入逾時，請確認公告後端已部署。'
+                    action ===
+                      'landlord_announcements_init'
+                      ? 'API 載入逾時，請確認公告後端已部署。'
+                      : '回應逾時，公告可能仍在發送。請重新整理查看公告紀錄，不要重複發送。'
                   )
                 );
               },
